@@ -49,6 +49,18 @@ public class Album : MonoBehaviour
             Time.deltaTime * 8f
         );
     }
+
+    public bool EstaAbierto()
+    {
+        return abierto;
+    }
+
+    public void AbrirAlbum()
+    {
+        if (abierto) return;
+        AbrirCerrarAlbum();
+    }
+
     public void CerrarAlbum()
     {
         if (Time.time - lastAlbumTime < cooldown) return;

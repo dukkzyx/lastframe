@@ -11,9 +11,17 @@ public class CameraDiegoMulti : MonoBehaviour
 
     private bool canFlash = true;
 
+    private void OnEnable()
+    {
+        canFlash = true;
+
+        if (flashLight != null)
+            flashLight.enabled = false;
+    }
+
     public void TriggerFlash()
     {
-        if (!canFlash)
+        if (!canFlash || flashLight == null)
             return;
 
         StartCoroutine(FlashRoutine());

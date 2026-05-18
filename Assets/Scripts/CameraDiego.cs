@@ -11,9 +11,17 @@ public class CameraDiego : MonoBehaviour
 
     private bool canFlash = true;
 
+    private void OnEnable()
+    {
+        canFlash = true;
+
+        if (flashLight != null)
+            flashLight.enabled = false;
+    }
+
     public void TriggerFlash()
     {
-        if (!canFlash) return;
+        if (!canFlash || flashLight == null) return;
         StartCoroutine(FlashRoutine());
     }
 
@@ -54,7 +62,7 @@ public class CameraDiego : MonoBehaviour
             Vector3 dirToDino = (hit.transform.position - flashLight.transform.position).normalized;
             float angle = Vector3.Angle(flashLight.transform.forward, dirToDino);
 
-            Debug.Log("¡ngulo con " + hit.name + ": " + angle);
+            Debug.Log("√Ångulo con " + hit.name + ": " + angle);
 
             if (angle <= flashLight.spotAngle * 0.5f)
             {

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 using UnityEngine;
 using System.Collections;
@@ -7,6 +7,7 @@ public class Photocam : MonoBehaviour
 {
     public Camera cam;
     public PhotoDisplay photoDisplay;
+    public CameraDiego flash;
     
     public Album album;
     
@@ -20,6 +21,15 @@ public class Photocam : MonoBehaviour
     public float radioDeteccion = 2.5f;
     public float distanciaDeteccion = 100f;
     public AudioSource audioSource;
+
+    private void Awake()
+    {
+        if (flash == null)
+            flash = GetComponentInChildren<CameraDiego>(true);
+
+        if (flash == null)
+            flash = GetComponentInParent<CameraDiego>();
+    }
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Q) && foton)
@@ -38,7 +48,12 @@ public class Photocam : MonoBehaviour
 
     IEnumerator TomarFoto()
     {
-        audioSource.Play();
+        if (audioSource != null)
+            audioSource.Play();
+
+        if (flash != null)
+            flash.TriggerFlash();
+
         foton = false;
 
         yield return new WaitForEndOfFrame();
@@ -59,9 +74,11 @@ public class Photocam : MonoBehaviour
         RenderTexture.active = null;
         Destroy(rt);
 
-        photoDisplay.MostrarFoto(foto);
+        if (photoDisplay != null)
+            photoDisplay.MostrarFoto(foto);
         
-        album.AddPhoto(foto);
+        if (album != null)
+            album.AddPhoto(foto);
 
         
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
@@ -77,10 +94,13 @@ public class Photocam : MonoBehaviour
             {
                 Debug.Log("Foto detectó: " + parte.nombreParte);
 
-                MissionManager.instance.VerificarFoto(
-                    parte.dino.nombreDino,
-                    parte.nombreParte
-                );
+                if (MissionManager.instance != null)
+                {
+                    MissionManager.instance.VerificarFoto(
+                        parte.dino.nombreDino,
+                        parte.nombreParte
+                    );
+                }
 
                 break; // Solo contar la primera parte encontrada
             }

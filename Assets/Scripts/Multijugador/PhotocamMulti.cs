@@ -7,6 +7,7 @@ public class PhotocamMulti : MonoBehaviourPun
 {
     public Camera cam;
     public PhotoDisplay photoDisplay;
+    public CameraDiego flash;
     public Album album;
 
     int width = Screen.width;
@@ -15,11 +16,20 @@ public class PhotocamMulti : MonoBehaviourPun
     public float tiempo = 2.7f;
     public bool foton = true;
 
-    [Header("Detección")]
+    [Header("DetecciÃ³n")]
     public float radioDeteccion = 2.5f;
     public float distanciaDeteccion = 100f;
 
     public AudioSource audioSource;
+
+    private void Awake()
+    {
+        if (flash == null)
+            flash = GetComponentInChildren<CameraDiego>(true);
+
+        if (flash == null)
+            flash = GetComponentInParent<CameraDiego>();
+    }
 
     void Update()
     {
@@ -43,7 +53,11 @@ public class PhotocamMulti : MonoBehaviourPun
 
     IEnumerator TomarFoto()
     {
-        audioSource.Play();
+        if (audioSource != null)
+            audioSource.Play();
+
+        if (flash != null)
+            flash.TriggerFlash();
 
         foton = false;
 
@@ -74,8 +88,11 @@ public class PhotocamMulti : MonoBehaviourPun
 
         Destroy(rt);
 
-        photoDisplay.MostrarFoto(foto);
-        album.AddPhoto(foto);
+        if (photoDisplay != null)
+            photoDisplay.MostrarFoto(foto);
+
+        if (album != null)
+            album.AddPhoto(foto);
 
         Ray ray =
             cam.ViewportPointToRay(
@@ -107,7 +124,7 @@ public class PhotocamMulti : MonoBehaviourPun
 
                 Debug.Log("Foto conectada");
 
-                // si le quedaba 1 vida, muere = tú ganas
+                // si le quedaba 1 vida, muere = tÃº ganas
                 if (jugador.currentHealth <= 1)
                 {
                     MostrarGanar();
